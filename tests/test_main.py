@@ -20,3 +20,9 @@ def test_create_and_get_note():
 
 def test_note_not_found():
     assert client.get("/notes/999").status_code == 404
+
+def test_delete_note():
+    created = client.post("/notes", json={"text": "to delete"})
+    note_id = created.json()["id"]
+    assert client.delete(f"/notes/{note_id}").status_code == 200
+    assert client.get(f"/notes/{note_id}").status_code == 404
