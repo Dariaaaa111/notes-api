@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+# kzkzk
 app = FastAPI(title="notes-api")
 notes: dict[int, str] = {}
 
