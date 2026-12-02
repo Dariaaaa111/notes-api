@@ -26,3 +26,14 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t notes-api:ci .
+      - run: docker run -d --name app -p 8000:8000 notes-api:ci
+      - run: |
+          sleep 5
+          curl --fail http://localhost:8000/health
