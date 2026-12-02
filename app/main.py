@@ -1,8 +1,10 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-# kzkzk
+
+from app.storage import get_storage
+
 app = FastAPI(title="notes-api")
-notes: dict[int, str] = {}
+storage = get_storage()
 
 
 class NoteIn(BaseModel):
@@ -16,19 +18,19 @@ def health():
 
 @app.post("/notes", status_code=201)
 def create_note(note: NoteIn):
-    note_id = len(notes) + 1
-    notes[note_id] = note.text
+    note_id = storage.create(note.text)
     return {"id": note_id, "text": note.text}
 
 
 @app.get("/notes/{note_id}")
 def get_note(note_id: int):
-    if note_id not in notes:
+    text = storage.get(note_id)
+    if text is None:
         raise HTTPException(status_code=404, detail="not found")
-    return {"id": note_id, "text": notes[note_id]}
+    return {"id": note_id, "text": text}
+
 
 @app.delete("/notes/{note_id}", status_code=204)
 def delete_note(note_id: int):
-    if note_id not in notes:
+    if not storage.delete(note_id):
         raise HTTPException(status_code=404, detail="not found")
-    del notes[note_id]
